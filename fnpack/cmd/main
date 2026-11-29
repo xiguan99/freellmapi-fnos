@@ -87,6 +87,10 @@ stop_process() {
         rm -f "${PID_FILE}"
     fi
     pkill -9 -f "${APP_DIR}/server/dist/index.js" 2>/dev/null || true
+    # 进程 argv 可能是相对路径 server/dist/index.js：按 cwd 精确清理，避免宽匹配误杀
+    for _p in $(pgrep -f "server/dist/index.js" 2>/dev/null); do
+        [ "$(readlink "/proc/${_p}/cwd" 2>/dev/null)" = "${APP_DIR}" ] && kill -9 "${_p}" 2>/dev/null || true
+    done
     log_msg "已停止"
     return 0
 }

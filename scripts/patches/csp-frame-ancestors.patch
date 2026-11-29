@@ -1,22 +1,8 @@
---- a/server/src/app.ts
-+++ b/server/src/app.ts
-@@ -144,6 +144,13 @@
-         fontSrc: ["'self'"],
-         formAction: ["'self'"],
-         baseUri: ["'self'"],
-+        // fork-patch (fnos): the fnOS desktop embeds the dashboard in an iframe,
-+        // which is cross-origin to this app (its own port), so the helmet default
-+        // frame-ancestors 'self' blocks it. FREELLMAPI_FRAME_ANCESTORS (space-
-+        // separated CSP sources) overrides it; unset keeps upstream behaviour.
-+        frameAncestors: process.env.FREELLMAPI_FRAME_ANCESTORS
-+          ? process.env.FREELLMAPI_FRAME_ANCESTORS.split(" ")
-+          : ["'self'"],
-         upgradeInsecureRequests: null,
-       },
-     },
+diff --git a/server/src/__tests__/routes/csp-security.test.ts b/server/src/__tests__/routes/csp-security.test.ts
+index 42dfb9e8..362fd339 100644
 --- a/server/src/__tests__/routes/csp-security.test.ts
 +++ b/server/src/__tests__/routes/csp-security.test.ts
-@@ -169,3 +169,33 @@
+@@ -169,3 +169,33 @@ describe('CSP_UPGRADE_INSECURE_REQUESTS env override (#682)', () => {
      expect(csp).not.toContain('upgrade-insecure-requests');
    });
  });
@@ -29,7 +15,7 @@
 +
 +  beforeAll(() => {
 +    process.env.FREELLMAPI_FRAME_ANCESTORS = "* http://127.0.0.1:5666";
-+    app = createApp();
++    app = createApp(loadConfig());
 +  });
 +
 +  afterAll(() => {
@@ -45,8 +31,26 @@
 +
 +  it('default (env unset) still yields frame-ancestors self', async () => {
 +    delete process.env.FREELLMAPI_FRAME_ANCESTORS;
-+    const plain = createApp();
++    const plain = createApp(loadConfig());
 +    const headers = await getHeaders(plain, '/api/ping');
 +    expect(headers.get('content-security-policy')).toContain("frame-ancestors 'self'");
 +  });
 +});
+diff --git a/server/src/app.ts b/server/src/app.ts
+index a9c75e48..40dd4ed7 100644
+--- a/server/src/app.ts
++++ b/server/src/app.ts
+@@ -170,6 +170,13 @@ export function createApp(config?: Config) {
+         fontSrc: ["'self'"],
+         formAction: ["'self'"],
+         baseUri: ["'self'"],
++        // fork-patch (fnos): the fnOS desktop embeds the dashboard in an iframe,
++        // which is cross-origin to this app (its own port), so the helmet default
++        // frame-ancestors 'self' blocks it. FREELLMAPI_FRAME_ANCESTORS (space-
++        // separated CSP sources) overrides it; unset keeps upstream behaviour.
++        frameAncestors: process.env.FREELLMAPI_FRAME_ANCESTORS
++          ? process.env.FREELLMAPI_FRAME_ANCESTORS.split(" ")
++          : ["'self'"],
+         upgradeInsecureRequests: null,
+       },
+     },
