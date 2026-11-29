@@ -178,7 +178,7 @@ describe('CSP frame-ancestors override (fork patch)', () => {
 
   beforeAll(() => {
     process.env.FREELLMAPI_FRAME_ANCESTORS = "* http://127.0.0.1:5666";
-    app = createApp();
+    app = createApp(loadConfig());
   });
 
   afterAll(() => {
@@ -194,7 +194,7 @@ describe('CSP frame-ancestors override (fork patch)', () => {
 
   it('default (env unset) still yields frame-ancestors self', async () => {
     delete process.env.FREELLMAPI_FRAME_ANCESTORS;
-    const plain = createApp();
+    const plain = createApp(loadConfig());
     const headers = await getHeaders(plain, '/api/ping');
     expect(headers.get('content-security-policy')).toContain("frame-ancestors 'self'");
   });
