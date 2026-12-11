@@ -1,5 +1,5 @@
 appname               = freellmapi
-version               = 0.16.54.1
+version               = 0.16.71.1
 display_name          = FreeLLMAPI
 desc                  = 基于上游 FreeLLMAPI 的 fnOS 原生打包版：统一接入多家模型供应商的 API，对外提供 OpenAI 兼容网关。<br/>默认端口 3003（如需更换请安装后在应用中心修改桌面入口）
 platform              = x86
